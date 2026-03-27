@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edwin Quimbay · AI & Automation</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=Fira+Code:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F6F8FF;
+  --bg2: #FFFFFF;
+  --surface: #EEF1FA;
+  --ink: #0A0E1A;
+  --ink2: #1E2440;
+  --muted: #7B85A3;
+  --accent: #1246FF;
+  --accent2: #7B2FFF;
+  --accent3: #00E5C0;
+  --accent-glow: rgba(18,70,255,0.15);
+  --purple-glow: rgba(123,47,255,0.12);
+  --teal-glow: rgba(0,229,192,0.12);
+  --border: rgba(18,70,255,0.1);
+  --border2: rgba(18,70,255,0.2);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+#cur {
+  position: fixed; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--accent);
+  pointer-events: none; z-index: 99999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: multiply;
+}
+#cur-ring {
+  position: fixed; width: 36px; height: 36px;
+  border-radius: 50%; border: 1px solid var(--accent);
+  pointer-events: none; z-index: 99998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.18s ease-out, width 0.2s, height 0.2s, opacity 0.2s;
+  opacity: 0.4;
+}
+body:hover #cur-ring { opacity: 1; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem 4rem;
+  background: rgba(246,248,255,0.85);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Orbitron', monospace;
+  font-weight: 900; font-size: 0.9rem;
+  letter-spacing: 0.12em; color: var(--ink);
+  text-decoration: none;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.nav-logo .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(18,70,255,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(18,70,255,0); }
+}
+.nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+.nav-links a {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.72rem; color: var(--muted);
+  text-decoration: none; letter-spacing: 0.06em;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--accent); }
+.nav-cta {
+  background: var(--accent) !important; color: #fff !important;
+  padding: 0.55rem 1.4rem; border-radius: 6px;
+  font-weight: 600 !important; letter-spacing: 0.04em !important;
+  transition: box-shadow 0.2s, transform 0.2s !important;
+}
+.nav-cta:hover {
+  box-shadow: 0 0 24px rgba(18,70,255,0.4) !important;
+  transform: translateY(-1px);
+}
+
+/* === HERO === */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  padding: 8rem 4rem 5rem;
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+
+/* GRID BG */
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 50px 50px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 80%);
+}
+
+/* BLOBS */
+.blob {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); pointer-events: none;
+}
+.blob1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(18,70,255,0.18), transparent 70%);
+  top: -100px; left: -100px; animation: drift1 12s ease-in-out infinite;
+}
+.blob2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(123,47,255,0.15), transparent 70%);
+  bottom: -80px; right: -80px; animation: drift2 15s ease-in-out infinite;
+}
+.blob3 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(0,229,192,0.12), transparent 70%);
+  top: 50%; right: 15%; animation: drift1 10s ease-in-out infinite reverse;
+}
+@keyframes drift1 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(40px,30px) scale(1.1); }
+}
+@keyframes drift2 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(-30px,-40px) scale(1.08); }
+}
+
+.hero-inner { position: relative; z-index: 1; max-width: 900px; }
+
+.hero-chip {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: 'Fira Code', monospace; font-size: 0.68rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent);
+  background: white; border: 1px solid var(--border2);
+  padding: 0.45rem 1rem; border-radius: 100px;
+  margin-bottom: 2rem;
+  box-shadow: 0 0 20px var(--accent-glow);
+  animation: fadeUp 0.6s ease both;
+}
+.hero-chip .blink {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent3); animation: blink 1.5s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+h1 {
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  font-size: clamp(2.6rem, 5.5vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.6s ease 0.1s both;
+}
+h1 .grad {
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+  background-size: 200%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradShift 4s ease infinite;
+}
+@keyframes gradShift {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.hero-sub {
+  font-size: 1.05rem; color: var(--muted); font-weight: 400;
+  line-height: 1.7; max-width: 580px; margin: 0 auto 2.5rem;
+  animation: fadeUp 0.6s ease 0.2s both;
+}
+
+.hero-btns {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  margin-bottom: 4rem;
+  animation: fadeUp 0.6s ease 0.3s both;
+}
+
+.btn-glow {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 0.9rem 2rem; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none; cursor: pointer;
+  text-decoration: none;
+  position: relative; overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: inline-block;
+}
+.btn-glow::before {
+  content: '';
+  position: absolute; inset: -2px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+  border-radius: 10px; z-index: -1;
+  animation: borderGlow 3s linear infinite;
+  opacity: 0; transition: opacity 0.2s;
+}
+.btn-glow:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(18,70,255,0.35); }
+.btn-glow:hover::before { opacity: 1; }
+
+.btn-line {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.75rem; letter-spacing: 0.06em;
+  padding: 0.9rem 2rem; border-radius: 8px;
+  background: transparent; color: var(--ink2);
+  border: 1px solid var(--border2); cursor: pointer;
+  text-decoration: none; transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+  display: inline-block;
+}
+.btn-line:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+
+/* STATS ROW */
+.stats-row {
+  display: flex; gap: 2px;
+  background: var(--border);
+  border: 1px solid var(--border2);
+  border-radius: 12px; overflow: hidden;
+  animation: fadeUp 0.6s ease 0.4s both;
+}
+.stat {
+  flex: 1; background: white; padding: 1.2rem 1.5rem;
+  text-align: center;
+}
+.stat-n {
+  font-family: 'Orbitron', monospace; font-size: 1.8rem; font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; display: block;
+}
+.stat-l {
+  font-family: 'Fira Code', monospace; font-size: 0.6rem;
+  color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+  display: block; margin-top: 0.2rem;
+}
+
+/* SCAN LINE EFFECT */
+.scanline {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent3), transparent);
+  animation: scan 3s linear infinite;
+}
+@keyframes scan { from{transform:translateY(-100vh)} to{transform:translateY(100vh)} }
+
+/* === SECTIONS BASE === */
+section { padding: 7rem 4rem; }
+.sec-inner { max-width: 1200px; margin: 0 auto; }
+.eyebrow {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.68rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.75rem;
+}
+.eyebrow::before { content: '//'; color: var(--accent2); }
+h2 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 900; letter-spacing: -0.02em;
+  line-height: 1.1; margin-bottom: 1rem; color: var(--ink);
+}
+.sec-desc {
+  font-size: 0.95rem; color: var(--muted);
+  line-height: 1.75; max-width: 520px; margin-bottom: 3.5rem;
+}
+
+/* === SERVICES === */
+#servicios { background: var(--bg2); }
+
+.svc-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 1px;
+  background: var(--border2);
+  border: 1px solid var(--border2);
+  border-radius: 16px; overflow: hidden;
+}
+
+.svc-card {
+  background: var(--bg2); padding: 2.5rem 2rem;
+  position: relative; overflow: hidden;
+  transition: background 0.3s;
+  group: true;
+}
+.svc-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.svc-card:hover::before { transform: scaleX(1); }
+.svc-card:hover { background: #F0F3FF; }
+
+.svc-corner {
+  position: absolute; top: 0; right: 0;
+  font-family: 'Orbitron', monospace; font-size: 3.5rem;
+  font-weight: 900; color: rgba(18,70,255,0.04);
+  line-height: 1; padding: 0.5rem;
+  transition: color 0.3s;
+}
+.svc-card:hover .svc-corner { color: rgba(18,70,255,0.08); }
+
+.svc-icon-wrap {
+  width: 52px; height: 52px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-glow), var(--purple-glow));
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; margin-bottom: 1.5rem;
+  transition: box-shadow 0.3s;
+}
+.svc-card:hover .svc-icon-wrap {
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+.svc-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  color: var(--ink); margin-bottom: 0.75rem;
+  letter-spacing: -0.01em;
+}
+.svc-text { font-size: 0.85rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem; }
+.svc-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.svc-tag {
+  font-family: 'Fira Code', monospace; font-size: 0.6rem;
+  padding: 3px 8px; border-radius: 4px;
+  border: 1px solid var(--border2);
+  color: var(--accent); background: var(--accent-glow);
+  letter-spacing: 0.04em;
+}
+
+/* === STACK === */
+#stack { background: var(--bg); position: relative; overflow: hidden; }
+#stack::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.5;
+}
+.stack-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr));
+  gap: 0.75rem; position: relative; z-index: 1;
+}
+.stack-item {
+  background: white; border: 1px solid var(--border2);
+  border-radius: 10px; padding: 1rem;
+  text-align: center; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  cursor: default; position: relative; overflow: hidden;
+}
+.stack-item::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--accent-glow), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.stack-item:hover { transform: translateY(-4px); box-shadow: 0 8px 30px var(--accent-glow); border-color: var(--accent); }
+.stack-item:hover::after { opacity: 1; }
+.stack-item span:first-child { font-size: 1.8rem; display: block; margin-bottom: 0.4rem; }
+.stack-name { font-family: 'Fira Code', monospace; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.05em; }
+
+/* === PROCESS === */
+#proceso {
+  background: var(--ink);
+  position: relative; overflow: hidden;
+}
+#proceso::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(18,70,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(18,70,255,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+#proceso::after {
+  content: ''; position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(18,70,255,0.15), transparent 70%);
+  top: -200px; right: -100px;
+  pointer-events: none;
+}
+#proceso .eyebrow { color: rgba(0,229,192,0.7); }
+#proceso h2 { color: #fff; }
+#proceso .sec-desc { color: rgba(255,255,255,0.35); }
+
+.proc-grid {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 1px; background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px; overflow: hidden;
+  position: relative; z-index: 1;
+}
+.proc-card {
+  background: rgba(10,14,26,0.6);
+  padding: 2.5rem 2rem;
+  backdrop-filter: blur(10px);
+  transition: background 0.3s;
+}
+.proc-card:hover { background: rgba(18,70,255,0.08); }
+.proc-line {
+  width: 40px; height: 2px; margin-bottom: 1.5rem;
+  background: linear-gradient(90deg, var(--accent), var(--accent3));
+  border-radius: 2px;
+}
+.proc-step-num {
+  font-family: 'Orbitron', monospace; font-size: 0.6rem;
+  font-weight: 700; letter-spacing: 0.2em;
+  color: rgba(255,255,255,0.2); text-transform: uppercase;
+  margin-bottom: 0.5rem; display: block;
+}
+.proc-icon { font-size: 1.6rem; margin-bottom: 1rem; display: block; }
+.proc-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem; font-weight: 700;
+  color: #fff; margin-bottom: 0.6rem;
+}
+.proc-text { font-size: 0.82rem; color: rgba(255,255,255,0.35); line-height: 1.7; }
+
+/* === CONTACT === */
+#contacto { background: var(--bg2); }
+
+.contact-grid {
+  display: grid; grid-template-columns: 1fr 1.4fr;
+  gap: 5rem; align-items: start;
+}
+
+.contact-left { position: sticky; top: 120px; }
+
+.contact-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: 'Fira Code', monospace; font-size: 0.65rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: #25D366; background: rgba(37,211,102,0.08);
+  border: 1px solid rgba(37,211,102,0.25);
+  padding: 0.4rem 0.85rem; border-radius: 100px;
+  margin-bottom: 1.5rem; width: fit-content;
+}
+.contact-badge::before {
+  content: ''; width: 6px; height: 6px;
+  border-radius: 50%; background: #25D366;
+  animation: blink 1.5s infinite;
+}
+
+.contact-info-items { margin-top: 2rem; display: flex; flex-direction: column; gap: 0; }
+.ci-item {
+  display: flex; align-items: flex-start; gap: 1rem;
+  padding: 1rem 0; border-bottom: 1px solid var(--border);
+}
+.ci-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--accent-glow); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; flex-shrink: 0;
+}
+.ci-label {
+  font-family: 'Fira Code', monospace; font-size: 0.58rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); display: block; margin-bottom: 0.2rem;
+}
+.ci-val { font-size: 0.85rem; color: var(--ink2); font-weight: 500; }
+
+/* FORM */
+.form-box {
+  background: white;
+  border: 1px solid var(--border2);
+  border-radius: 16px; padding: 2.5rem;
+  box-shadow: 0 4px 40px rgba(18,70,255,0.06);
+  position: relative; overflow: hidden;
+}
+.form-box::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+}
+.form-header {
+  display: flex; align-items: center; gap: 0.75rem;
+  margin-bottom: 1.5rem; padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.form-header-dot { width: 10px; height: 10px; border-radius: 50%; }
+.form-header-dot:nth-child(1) { background: #FF5F57; }
+.form-header-dot:nth-child(2) { background: #FEBC2E; }
+.form-header-dot:nth-child(3) { background: #28C840; }
+.form-header-title {
+  font-family: 'Fira Code', monospace; font-size: 0.65rem;
+  letter-spacing: 0.1em; color: var(--muted); margin-left: auto;
+  text-transform: uppercase;
+}
+
+.cform { display: flex; flex-direction: column; gap: 1rem; }
+.form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field label {
+  display: block;
+  font-family: 'Fira Code', monospace; font-size: 0.6rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 0.4rem;
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  background: var(--bg); border: 1.5px solid rgba(18,70,255,0.1);
+  border-radius: 8px; padding: 0.8rem 1rem;
+  color: var(--ink); font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.88rem; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  appearance: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--accent); background: #fff;
+  box-shadow: 0 0 0 4px rgba(18,70,255,0.07);
+}
+.field textarea { min-height: 110px; resize: vertical; }
+.field select option { background: #fff; }
+
+.wa-send {
+  display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+  padding: 1rem 2rem; border-radius: 10px;
+  background: linear-gradient(135deg, #128C7E, #25D366);
+  color: #fff; font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem; font-weight: 700;
+  border: none; cursor: pointer; width: 100%;
+  transition: transform 0.2s, box-shadow 0.2s;
+  letter-spacing: 0.02em;
+}
+.wa-send:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 40px rgba(37,211,102,0.3);
+}
+.wa-send svg { width: 22px; height: 22px; }
+
+/* === FOOTER === */
+footer {
+  background: var(--ink); padding: 2.5rem 4rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+.f-logo {
+  font-family: 'Orbitron', monospace; font-weight: 900;
+  font-size: 0.85rem; color: rgba(255,255,255,0.7);
+  letter-spacing: 0.1em;
+}
+.f-logo span { color: var(--accent3); }
+.f-copy {
+  font-family: 'Fira Code', monospace; font-size: 0.6rem;
+  color: rgba(255,255,255,0.2); letter-spacing: 0.06em;
+}
+.f-links { display: flex; gap: 2rem; }
+.f-links a {
+  font-size: 0.78rem; color: rgba(255,255,255,0.25);
+  text-decoration: none; transition: color 0.2s;
+}
+.f-links a:hover { color: var(--accent3); }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === SCROLL REVEAL === */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+@media (max-width: 960px) {
+  nav { padding: 1rem 2rem; }
+  section { padding: 4rem 2rem; }
+  .hero { padding: 7rem 2rem 4rem; }
+  .svc-grid { grid-template-columns: 1fr; }
+  .proc-grid { grid-template-columns: 1fr 1fr; }
+  .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .contact-left { position: static; }
+  .form-row2 { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem; }
+  .stats-row { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="dot"></div>
+    EQ_TECH
+  </a>
+  <ul class="nav-links">
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#proceso">Proceso</a></li>
+    <li><a href="#contacto" class="nav-cta">Contactar</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+  <div class="scanline"></div>
+
+  <div class="hero-inner">
+    <div class="hero-chip">
+      <span class="blink"></span>
+      Disponible · Bogotá, Colombia
+    </div>
+
+    <h1>
+      Automatización<br>
+      <span class="grad">Inteligente</span><br>
+      & Infraestructura
+    </h1>
+
+    <p class="hero-sub">
+      Soy Edwin Quimbay — especialista en infraestructura IT, ciberseguridad y automatización de procesos con tecnologías de vanguardia. Transformo sistemas complejos en soluciones eficientes y escalables.
+    </p>
+
+    <div class="hero-btns">
+      <a href="#servicios" class="btn-glow">Ver servicios →</a>
+      <a href="#contacto" class="btn-line">Hablar conmigo</a>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-n">+5</span>
+        <span class="stat-l">Años exp.</span>
+      </div>
+      <div class="stat">
+        <span class="stat-n">199+</span>
+        <span class="stat-l">Red profesional</span>
+      </div>
+      <div class="stat">
+        <span class="stat-n">6</span>
+        <span class="stat-l">Servicios</span>
+      </div>
+      <div class="stat">
+        <span class="stat-n">24h</span>
+        <span class="stat-l">Respuesta</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+  <div class="sec-inner">
+    <div class="eyebrow reveal">Especialidades</div>
+    <h2 class="reveal">Servicios</h2>
+    <p class="sec-desc reveal">Soluciones tecnológicas de alto impacto para empresas que necesitan eficiencia, seguridad y escala.</p>
+
+    <div class="svc-grid reveal">
+
+      <div class="svc-card">
+        <span class="svc-corner">01</span>
+        <div class="svc-icon-wrap">🏗️</div>
+        <div class="svc-title">Infraestructura IT</div>
+        <p class="svc-text">Diseño e implementación de infraestructura tecnológica robusta. Servidores, redes, virtualización y cloud con alta disponibilidad y rendimiento óptimo.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Servidores</span>
+          <span class="svc-tag">Redes</span>
+          <span class="svc-tag">Cloud</span>
+          <span class="svc-tag">Virtualización</span>
+        </div>
+      </div>
+
+      <div class="svc-card">
+        <span class="svc-corner">02</span>
+        <div class="svc-icon-wrap">🔒</div>
+        <div class="svc-title">Ciberseguridad</div>
+        <p class="svc-text">Auditorías de seguridad, análisis de vulnerabilidades y protección de sistemas críticos. Políticas y controles que blindan tus activos digitales.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Auditoría</span>
+          <span class="svc-tag">Vulnerabilidades</span>
+          <span class="svc-tag">Políticas</span>
+        </div>
+      </div>
+
+      <div class="svc-card">
+        <span class="svc-corner">03</span>
+        <div class="svc-icon-wrap">⚡</div>
+        <div class="svc-title">Automatización de Tareas</div>
+        <p class="svc-text">Automatización inteligente de procesos repetitivos. Scripts, bots y pipelines que eliminan errores humanos y multiplican la productividad de tu equipo.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Scripts</span>
+          <span class="svc-tag">RPA</span>
+          <span class="svc-tag">Pipelines</span>
+          <span class="svc-tag">Bots</span>
+        </div>
+      </div>
+
+      <div class="svc-card">
+        <span class="svc-corner">04</span>
+        <div class="svc-icon-wrap">📊</div>
+        <div class="svc-title">ERP · JDE Oracle & Cognos</div>
+        <p class="svc-text">Implementación y soporte de ERP empresarial. Experiencia en JD Edwards Oracle y Cognos Infor para optimizar procesos de negocio y reporting avanzado.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">JDE Oracle</span>
+          <span class="svc-tag">Cognos Infor</span>
+          <span class="svc-tag">Reporting</span>
+        </div>
+      </div>
+
+      <div class="svc-card">
+        <span class="svc-corner">05</span>
+        <div class="svc-icon-wrap">💻</div>
+        <div class="svc-title">Desarrollo Web</div>
+        <p class="svc-text">Aplicaciones web modernas y APIs escalables. Desde sistemas empresariales hasta interfaces de usuario fluidas con tecnologías actuales y arquitectura sólida.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">PHP</span>
+          <span class="svc-tag">Angular</span>
+          <span class="svc-tag">REST APIs</span>
+          <span class="svc-tag">DB</span>
+        </div>
+      </div>
+
+      <div class="svc-card">
+        <span class="svc-corner">06</span>
+        <div class="svc-icon-wrap">🧠</div>
+        <div class="svc-title">Consultoría Tecnológica</div>
+        <p class="svc-text">Estrategia y arquitectura de soluciones digitales. Acompañamiento experto en transformación digital, decisiones tecnológicas y roadmaps de innovación.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Arquitectura</span>
+          <span class="svc-tag">Estrategia</span>
+          <span class="svc-tag">Roadmap</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section id="stack">
+  <div class="sec-inner" style="position:relative;z-index:1">
+    <div class="eyebrow reveal">Tecnologías</div>
+    <h2 class="reveal">Stack Técnico</h2>
+    <p class="sec-desc reveal">Las herramientas con las que construyo soluciones robustas y escalables.</p>
+    <div class="stack-grid reveal">
+      <div class="stack-item"><span>🔷</span><span class="stack-name">Angular</span></div>
+      <div class="stack-item"><span>🐘</span><span class="stack-name">PHP</span></div>
+      <div class="stack-item"><span>🗄️</span><span class="stack-name">Oracle DB</span></div>
+      <div class="stack-item"><span>🏢</span><span class="stack-name">JDE Oracle</span></div>
+      <div class="stack-item"><span>📈</span><span class="stack-name">Cognos Infor</span></div>
+      <div class="stack-item"><span>🐧</span><span class="stack-name">Linux</span></div>
+      <div class="stack-item"><span>🪟</span><span class="stack-name">Windows Server</span></div>
+      <div class="stack-item"><span>☁️</span><span class="stack-name">Cloud</span></div>
+      <div class="stack-item"><span>🐍</span><span class="stack-name">Python</span></div>
+      <div class="stack-item"><span>🔐</span><span class="stack-name">Cybersecurity</span></div>
+      <div class="stack-item"><span>🌐</span><span class="stack-name">Redes</span></div>
+      <div class="stack-item"><span>⚡</span><span class="stack-name">Automatización</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESO -->
+<section id="proceso">
+  <div class="sec-inner">
+    <div class="eyebrow reveal">Metodología</div>
+    <h2 class="reveal" style="color:#fff">Cómo Trabajo</h2>
+    <p class="sec-desc reveal">Un proceso estructurado que garantiza resultados sin sorpresas.</p>
+    <div class="proc-grid reveal">
+      <div class="proc-card">
+        <div class="proc-line"></div>
+        <span class="proc-step-num">PASO 01</span>
+        <span class="proc-icon">🔍</span>
+        <div class="proc-title">Diagnóstico</div>
+        <p class="proc-text">Analizo tu situación actual, identifico cuellos de botella y defino objetivos claros con métricas de éxito.</p>
+      </div>
+      <div class="proc-card">
+        <div class="proc-line"></div>
+        <span class="proc-step-num">PASO 02</span>
+        <span class="proc-icon">📐</span>
+        <div class="proc-title">Arquitectura</div>
+        <p class="proc-text">Diseño la solución técnica óptima con cronograma, hitos y entregables bien definidos y aprobados por ti.</p>
+      </div>
+      <div class="proc-card">
+        <div class="proc-line"></div>
+        <span class="proc-step-num">PASO 03</span>
+        <span class="proc-icon">🚀</span>
+        <div class="proc-title">Implementación</div>
+        <p class="proc-text">Ejecuto con actualizaciones periódicas. Visibilidad total del avance en tiempo real durante toda la ejecución.</p>
+      </div>
+      <div class="proc-card">
+        <div class="proc-line"></div>
+        <span class="proc-step-num">PASO 04</span>
+        <span class="proc-icon">🛡️</span>
+        <div class="proc-title">Soporte</div>
+        <p class="proc-text">Acompañamiento post-entrega, documentación técnica completa y capacitación para tu equipo si se requiere.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="sec-inner">
+    <div class="contact-grid">
+      <div class="contact-left">
+        <div class="contact-badge">Disponible ahora</div>
+        <div class="eyebrow">Contacto</div>
+        <h2>¿Listo para transformar tu tecnología?</h2>
+        <p class="sec-desc" style="margin-bottom:0">Cuéntame tu proyecto. El formulario abre WhatsApp directamente con tu mensaje listo para enviar.</p>
+        <div class="contact-info-items">
+          <div class="ci-item">
+            <div class="ci-icon">📍</div>
+            <div>
+              <span class="ci-label">Ubicación</span>
+              <span class="ci-val">Bogotá, D.C., Colombia</span>
+            </div>
+          </div>
+          <div class="ci-item">
+            <div class="ci-icon">💼</div>
+            <div>
+              <span class="ci-label">Empresa</span>
+              <span class="ci-val">Masivo Capital SAS</span>
+            </div>
+          </div>
+          <div class="ci-item">
+            <div class="ci-icon">📱</div>
+            <div>
+              <span class="ci-label">WhatsApp</span>
+              <span class="ci-val">+57 301 341 0766</span>
+            </div>
+          </div>
+          <div class="ci-item">
+            <div class="ci-icon">⚡</div>
+            <div>
+              <span class="ci-label">Respuesta</span>
+              <span class="ci-val">Menos de 24 horas</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-box reveal">
+        <div class="form-header">
+          <div class="form-header-dot"></div>
+          <div class="form-header-dot"></div>
+          <div class="form-header-dot"></div>
+          <span class="form-header-title">nuevo_proyecto.msg</span>
+        </div>
+        <div class="cform">
+          <div class="form-row2">
+            <div class="field">
+              <label>Nombre *</label>
+              <input type="text" id="fn" placeholder="Tu nombre">
+            </div>
+            <div class="field">
+              <label>Empresa</label>
+              <input type="text" id="fc" placeholder="Organización">
+            </div>
+          </div>
+          <div class="field">
+            <label>Tu teléfono / WhatsApp</label>
+            <input type="text" id="fp" placeholder="+57 300 000 0000">
+          </div>
+          <div class="field">
+            <label>Servicio de interés *</label>
+            <select id="fs">
+              <option value="">Selecciona un servicio...</option>
+              <option>Infraestructura IT</option>
+              <option>Ciberseguridad</option>
+              <option>Automatización de Tareas</option>
+              <option>ERP (JDE Oracle / Cognos Infor)</option>
+              <option>Desarrollo Web</option>
+              <option>Consultoría Tecnológica</option>
+              <option>Otro / No sé aún</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Cuéntame tu proyecto *</label>
+            <textarea id="fm" placeholder="Describe el reto o necesidad que tienes..."></textarea>
+          </div>
+          <button class="wa-send" onclick="sendWA()">
+            <svg viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Enviar por WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-logo">EQ<span>_</span>TECH</div>
+  <span class="f-copy">© 2025 Edwin Alexander Quimbay Lamprea · Bogotá, Colombia</span>
+  <div class="f-links">
+    <a href="#servicios">Servicios</a>
+    <a href="#stack">Stack</a>
+    <a href="#contacto">Contactar</a>
+  </div>
+</footer>
+
+<script>
+// Cursor
+const cur = document.getElementById('cur');
+const ring = document.getElementById('cur-ring');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+function animCursor() {
+  cur.style.left = mx+'px'; cur.style.top = my+'px';
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e,i) => {
+    if(e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i*80);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => obs.observe(el));
+
+// WhatsApp
+function sendWA() {
+  const name = document.getElementById('fn').value.trim();
+  const company = document.getElementById('fc').value.trim();
+  const phone = document.getElementById('fp').value.trim();
+  const service = document.getElementById('fs').value;
+  const msg = document.getElementById('fm').value.trim();
+
+  if(!name){ alert('Por favor ingresa tu nombre.'); return; }
+  if(!service){ alert('Por favor selecciona un servicio.'); return; }
+  if(!msg){ alert('Por favor describe tu proyecto.'); return; }
+
+  let text = `¡Hola Edwin! 👋 Te escribo desde tu página web.\n\n`;
+  text += `*Nombre:* ${name}\n`;
+  if(company) text += `*Empresa:* ${company}\n`;
+  if(phone) text += `*Teléfono:* ${phone}\n`;
+  text += `*Servicio:* ${service}\n\n`;
+  text += `*Proyecto:*\n${msg}`;
+
+  window.open(`https://wa.me/573013410766?text=${encodeURIComponent(text)}`, '_blank');
+}
+</script>
+</body>
+</html>
